@@ -1,4 +1,4 @@
-<Window x:Class="Preview" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+<Window x:Class="Preview" xmlns:loc="clr-namespace:PrintToSvg" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="Print to SVG" Width="1100" Height="740" MinWidth="820" MinHeight="570" WindowStartupLocation="CenterScreen">
  <Window.Resources>
   <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
@@ -13,32 +13,32 @@
  </Window.Resources>
  <DockPanel Margin="18">
   <DockPanel DockPanel.Dock="Top" Margin="0,0,0,16">
-   <Button Content="&#xE76B;" ToolTip="上一页 (Page Up)" x:Name="Back" Click="Previous"/>
+   <Button Content="&#xE76B;" ToolTip="{loc:Localize Previous}" x:Name="Back" Click="Previous"/>
    <TextBlock x:Name="Number" VerticalAlignment="Center" Margin="10,0"/>
-   <Button Content="&#xE76C;" ToolTip="下一页 (Page Down)" x:Name="Next" Click="Forward"/>
-   <Button Content="&#xE9A6;" ToolTip="适应窗口" Click="Fit" DockPanel.Dock="Right"/>
-   <Button Content="&#xE8A3;" ToolTip="放大" Click="Larger" DockPanel.Dock="Right"/>
+   <Button Content="&#xE76C;" ToolTip="{loc:Localize Next}" x:Name="Next" Click="Forward"/>
+   <Button Content="&#xE9A6;" ToolTip="{loc:Localize Fit}" Click="Fit" DockPanel.Dock="Right"/>
+   <Button Content="&#xE8A3;" ToolTip="{loc:Localize ZoomIn}" Click="Larger" DockPanel.Dock="Right"/>
    <TextBlock x:Name="Zoom" VerticalAlignment="Center" TextAlignment="Center" Width="76" DockPanel.Dock="Right"/>
-   <Button Content="&#xE71F;" ToolTip="缩小" Click="Smaller" DockPanel.Dock="Right"/>
+   <Button Content="&#xE71F;" ToolTip="{loc:Localize ZoomOut}" Click="Smaller" DockPanel.Dock="Right"/>
    <Border/>
   </DockPanel>
   <DockPanel DockPanel.Dock="Right" Width="210" Margin="20,0,0,0">
-   <Button DockPanel.Dock="Bottom" x:Name="Export" HorizontalAlignment="Stretch" Style="{DynamicResource AccentButtonStyle}" Click="Save" Padding="12" AutomationProperties.Name="导出 SVG">
+   <Button DockPanel.Dock="Bottom" x:Name="Export" HorizontalAlignment="Stretch" Style="{DynamicResource AccentButtonStyle}" Click="Save" Padding="12" AutomationProperties.Name="{loc:Localize Export}">
     <StackPanel Orientation="Horizontal">
      <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xE74E;" FontSize="16" VerticalAlignment="Center" Margin="0,0,10,0"/>
-     <TextBlock Text="导出 SVG (Ctrl+S)"/>
+     <TextBlock Text="{loc:Localize ExportShortcut}"/>
     </StackPanel>
    </Button>
    <StackPanel>
-    <TextBlock Text="导出设置" FontSize="18" FontWeight="SemiBold" Margin="0,8,0,18"/>
-    <TextBlock Text="页面范围" Margin="0,0,0,6"/>
-    <ComboBox x:Name="Scope" SelectedIndex="0" HorizontalAlignment="Stretch"><ComboBoxItem Content="当前页面"/><ComboBoxItem Content="全部页面"/></ComboBox>
-    <TextBlock Text="裁剪方式" Margin="0,20,0,6"/>
-    <ComboBox x:Name="Mode" HorizontalAlignment="Stretch"><ComboBoxItem Content="原始纸张"/><ComboBoxItem Content="自动裁边"/><ComboBoxItem Content="手动框选"/></ComboBox>
-    <TextBlock Text="边距 (mm)" Margin="0,20,0,6"/>
+    <TextBlock Text="{loc:Localize Settings}" FontSize="18" FontWeight="SemiBold" Margin="0,8,0,18"/>
+    <TextBlock Text="{loc:Localize Pages}" Margin="0,0,0,6"/>
+    <ComboBox x:Name="Scope" SelectedIndex="0" HorizontalAlignment="Stretch"><ComboBoxItem Content="{loc:Localize CurrentPage}"/><ComboBoxItem Content="{loc:Localize AllPages}"/></ComboBox>
+    <TextBlock Text="{loc:Localize Crop}" Margin="0,20,0,6"/>
+    <ComboBox x:Name="Mode" HorizontalAlignment="Stretch"><ComboBoxItem Content="{loc:Localize Paper}"/><ComboBoxItem Content="{loc:Localize Auto}"/><ComboBoxItem Content="{loc:Localize Manual}"/></ComboBox>
+    <TextBlock Text="{loc:Localize Margin}" Margin="0,20,0,6"/>
     <TextBox x:Name="PaddingMm"/>
-    <CheckBox x:Name="White" Content="添加白色背景" Margin="0,16,0,10"/>
-    <CheckBox x:Name="Outline" Content="文字转为路径" ToolTip="取消勾选可保留可编辑文字。缺少字体时外观可能变化，无法还原的字形仍转为路径。"/>
+    <CheckBox x:Name="White" Content="{loc:Localize White}" Margin="0,16,0,10"/>
+    <CheckBox x:Name="Outline" Content="{loc:Localize Outline}" ToolTip="{loc:Localize OutlineHint}"/>
     <TextBlock x:Name="SizeLabel" FontWeight="SemiBold" Margin="0,16,0,8"/>
     <TextBlock TextWrapping="Wrap" x:Name="Warning" Foreground="#DE8626" Margin="0,10,0,0"/>
    </StackPanel>

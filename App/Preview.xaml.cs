@@ -1,3 +1,4 @@
+using PrintToSvg;
 using Microsoft.Win32;
 using System.IO;
 using System.Windows;
@@ -18,7 +19,7 @@ partial class Preview : Window
     static readonly string Config = Path.Combine(Local, "PrintToSvg", "settings.json");
     static void Report(Exception error, string stage)
     {
-        var message = $"{stage}失败\n{error.Message}";
+        var message = UI.Text("Error", stage, error.Message);
         try
         {
             int length = 256;
@@ -29,9 +30,9 @@ partial class Preview : Window
             var folder = Directory.CreateDirectory(Path.Combine(root, "Logs"));
             var log = Path.Combine(folder.FullName, $"error-{DateTime.Now:yyyyMMdd-HHmmss-fff}-{Environment.ProcessId}.log");
             File.WriteAllText(log, $"{DateTimeOffset.Now:O} {stage}\n{error}");
-            message += $"\n\n日志已保存到\n{log}";
+            message += "\n\n" + UI.Text("Log") + "\n" + log;
         }
-        catch (Exception logError) { message += $"\n日志写入失败：{logError.Message}"; }
+        catch (Exception logError) { message += "\n" + UI.Text("LogError", logError.Message); }
         MessageBox.Show(message, "Print to SVG", MessageBoxButton.OK, MessageBoxImage.Error);
     }
     [STAThread]
@@ -76,7 +77,7 @@ partial class Preview : Window
                 Console.Error.WriteLine(ex);
                 return 1;
             }
-            Report(ex, "打开作业或预览首页");
+            Report(ex, UI.Text("OpenError"));
             return 1;
         }
     }
@@ -127,7 +128,7 @@ partial class Preview : Window
         view.Page = sheet;
         Back.IsEnabled = i > 0;
         Next.IsEnabled = i + 1 < doc.Count;
-        Number.Text = $"页面 {i + 1} / {doc.Count}";
+        Number.Text = UI.Text("Page", i + 1, doc.Count);
         view.Fit();
     }
     void Refresh()
@@ -140,9 +141,9 @@ partial class Preview : Window
         PaddingMm.IsEnabled = Mode.SelectedIndex != 0;
         SizeLabel.Text = $"{r.Width * 25.4 / 96:0.##} × {r.Height * 25.4 / 96:0.##} mm";
         Zoom.Text = $"{view.Scale:P0}";
-        Warning.Text = doc.Warnings.Count == 0 ? "" : "未支持的效果 " + string.Join(", ", doc.Warnings);
+        Warning.Text = doc.Warnings.Count == 0 ? "" : UI.Text("Warning", string.Join(", ", doc.Warnings));
     }
-    void Navigate(int i) { try { ShowPage(i); } catch (Exception e) { Report(e, $"预览第 {i+1}/{doc.Count} 页"); } }
+    void Navigate(int i) { try { ShowPage(i); } catch (Exception e) { Report(e, UI.Text("PreviewError", i + 1, doc.Count)); } }
     void Previous(object s, RoutedEventArgs e) => Navigate(index - 1);
     void Forward(object s, RoutedEventArgs e) => Navigate(index + 1);
     void Larger(object s, RoutedEventArgs e) => view.ZoomAt(1.25);
@@ -150,30 +151,30 @@ partial class Preview : Window
     void Fit(object s, RoutedEventArgs e) => view.Fit();
     void Save(object s, RoutedEventArgs e)
     {
-        string stage = "准备导出";
+        string stage = UI.Text("PrepareError");
         try
         {
             bool all = Scope.SelectedIndex == 1 && doc.Count > 1;
-            var dialog = new SaveFileDialog { Filter = "SVG|*.svg", FileName = "Untitled", OverwritePrompt = !all, Title = all ? "批量导出 SVG" : "导出 SVG" };
+            var dialog = new SaveFileDialog { Filter = "SVG|*.svg", FileName = UI.Text("Untitled"), OverwritePrompt = !all, Title = all ? UI.Text("Batch") : UI.Text("Export") };
             if (dialog.ShowDialog(this) != true) return;
             var prefix = Path.ChangeExtension(dialog.FileName, null);
             var files = all ? Enumerable.Range(0, doc.Count).ToDictionary(i => i, i => $"{prefix}-{i + 1:D2}.svg") :
                 new Dictionary<int, string> { { index, dialog.FileName } };
-            if (all && files.Values.Any(File.Exists)) throw new IOException("存在同名文件，请换一个文件名前缀。");
+            if (all && files.Values.Any(File.Exists)) throw new IOException(UI.Text("Conflict"));
             foreach (var (i, path) in files)
             {
-                stage = $"导出第 {i+1}/{doc.Count} 页";
+                stage = UI.Text("ExportError", i + 1, doc.Count);
                 var sheet = i == index ? view.Page! : doc.Load(i);
                 var svg = Svg.Render(sheet, sheet.Crop(Mode.SelectedIndex, selections[i], MarginValue), White.IsChecked == true, Outline.IsChecked == true);
                 using var output = new FileStream(path, all ? FileMode.CreateNew : FileMode.Create, FileAccess.Write);
                 svg.Save(output);
             }
-            stage = "保存偏好设置";
+            stage = UI.Text("SaveError");
             Directory.CreateDirectory(Path.GetDirectoryName(Config)!);
             File.WriteAllText(Config, JsonSerializer.Serialize(new Options(Mode.SelectedIndex, MarginValue, White.IsChecked == true, Outline.IsChecked == true)));
             Refresh();
             toastTimer.Stop();
-            ToastMessage.Text = $"已导出 {files.Count} 页 SVG";
+            ToastMessage.Text = files.Count == 1 ? UI.Text("SavedOne") : UI.Text("SavedMany", files.Count);
             Toast.Visibility = Visibility.Visible;
             toastTimer.Start();
         }
@@ -319,5 +320,3 @@ sealed class Surface : FrameworkElement
         dc.Pop(); dc.Pop();
     }
 }
-
-

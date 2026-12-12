@@ -7,7 +7,7 @@
  <Identity Name="Linho.PrintToSvg" Publisher="CN=Linho" Version="0.1.0.0" ProcessorArchitecture="x64"/>
  <Properties><DisplayName>Print to SVG</DisplayName><PublisherDisplayName>Linho</PublisherDisplayName><Logo>Logo.png</Logo></Properties>
  <Dependencies><TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.26100.0" MaxVersionTested="10.0.26100.0"/></Dependencies>
- <Resources><Resource Language="zh-CN"/></Resources>
+ <Resources><Resource Language="en-US"/><Resource Language="zh-CN"/></Resources>
  <Applications>
   <Application Id="App" Executable="PrintToSvg.exe" EntryPoint="Windows.FullTrustApplication" uap10:SupportsMultipleInstances="true">
    <uap:VisualElements DisplayName="Print to SVG" Description="Print to SVG" BackgroundColor="transparent" Square150x150Logo="Tile.png" Square44x44Logo="Icon.png"/>
@@ -26,8 +26,3 @@
  </Extensions>
  <Capabilities><rescap:Capability Name="runFullTrust"/></Capabilities>
 </Package>
-
-
-
-
-

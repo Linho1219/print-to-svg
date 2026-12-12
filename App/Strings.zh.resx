@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="Previous" xml:space="preserve"><value>上一页 (Page Up)</value></data>
+  <data name="Next" xml:space="preserve"><value>下一页 (Page Down)</value></data>
+  <data name="Fit" xml:space="preserve"><value>适应窗口</value></data>
+  <data name="ZoomIn" xml:space="preserve"><value>放大</value></data>
+  <data name="ZoomOut" xml:space="preserve"><value>缩小</value></data>
+  <data name="Export" xml:space="preserve"><value>导出 SVG</value></data>
+  <data name="ExportShortcut" xml:space="preserve"><value>导出 SVG (Ctrl+S)</value></data>
+  <data name="Settings" xml:space="preserve"><value>导出设置</value></data>
+  <data name="Pages" xml:space="preserve"><value>页面范围</value></data>
+  <data name="CurrentPage" xml:space="preserve"><value>当前页面</value></data>
+  <data name="AllPages" xml:space="preserve"><value>全部页面</value></data>
+  <data name="Crop" xml:space="preserve"><value>裁剪方式</value></data>
+  <data name="Paper" xml:space="preserve"><value>原始纸张</value></data>
+  <data name="Auto" xml:space="preserve"><value>自动裁边</value></data>
+  <data name="Manual" xml:space="preserve"><value>手动框选</value></data>
+  <data name="Margin" xml:space="preserve"><value>边距 (mm)</value></data>
+  <data name="White" xml:space="preserve"><value>添加白色背景</value></data>
+  <data name="Outline" xml:space="preserve"><value>文字转为路径</value></data>
+  <data name="OutlineHint" xml:space="preserve"><value>取消勾选可保留可编辑文字。缺少字体时外观可能变化，无法还原的字形仍转为路径。</value></data>
+  <data name="NoSequence" xml:space="preserve"><value>找不到 XPS 文档序列</value></data>
+  <data name="Empty" xml:space="preserve"><value>文档没有页面</value></data>
+  <data name="PathFigure" xml:space="preserve"><value>暂不支持展开式 PathFigure</value></data>
+  <data name="Error" xml:space="preserve"><value>{0}失败&#10;{1}</value></data>
+  <data name="Log" xml:space="preserve"><value>日志已保存到</value></data>
+  <data name="LogError" xml:space="preserve"><value>日志写入失败：{0}</value></data>
+  <data name="OpenError" xml:space="preserve"><value>打开作业或预览首页</value></data>
+  <data name="Page" xml:space="preserve"><value>页面 {0} / {1}</value></data>
+  <data name="Warning" xml:space="preserve"><value>未支持的效果 {0}</value></data>
+  <data name="PreviewError" xml:space="preserve"><value>预览第 {0}/{1} 页</value></data>
+  <data name="PrepareError" xml:space="preserve"><value>准备导出</value></data>
+  <data name="Batch" xml:space="preserve"><value>批量导出 SVG</value></data>
+  <data name="Conflict" xml:space="preserve"><value>存在同名文件，请换一个文件名前缀。</value></data>
+  <data name="ExportError" xml:space="preserve"><value>导出第 {0}/{1} 页</value></data>
+  <data name="SaveError" xml:space="preserve"><value>保存偏好设置</value></data>
+  <data name="SavedOne" xml:space="preserve"><value>已导出 1 页 SVG</value></data>
+  <data name="SavedMany" xml:space="preserve"><value>已导出 {0} 页 SVG</value></data>
+  <data name="ConversionError" xml:space="preserve"><value>第 {0}/{1} 页转换失败</value></data>
+  <data name="Untitled" xml:space="preserve"><value>未命名</value></data>
+</root>

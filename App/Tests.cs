@@ -1,3 +1,5 @@
+using PrintToSvg;
+using System.Globalization;
 using System.IO;
 using System.IO.Compression;
 using System.Windows;
@@ -9,6 +11,8 @@ static class Tests
 {
     public static int Run(string? sample, bool checkOnly = false)
     {
+        // Multiple isolated preview windows share one dispatcher during tests.
+        Application.Current.ShutdownMode = ShutdownMode.OnExplicitShutdown;
         if (sample != null)
         {
             using var real = new Document(sample);
@@ -28,7 +32,7 @@ static class Tests
                     }
                     else svg.Save($"{sample}.{i + 1}.svg");
                 }
-                catch (Exception ex) { throw new InvalidDataException($"第 {i+1}/{real.Count} 页转换失败", ex); }
+                catch (Exception ex) { throw new InvalidDataException(UI.Text("ConversionError", i + 1, real.Count), ex); }
             }
             Console.WriteLine($"Converted {real.Count} pages. Editable runs: {editable}. Unsupported: {string.Join(", ",real.Warnings)}");
         }
@@ -71,6 +75,22 @@ static class Tests
             var editableSvg = Svg.Render(second, second.Paper, false, false);
             var text = editableSvg.Descendants(editableSvg.Name.Namespace + "text").First();
             if (text.Value != "Test" || text.Attribute("font-family") == null || content.Contains("<text")) throw new Exception("text mode");
+            var original = CultureInfo.CurrentUICulture;
+            try
+            {
+                foreach (var (culture, expected) in new[] { ("en-US", "Page 1 of 2"), ("zh-CN", "页面 1 / 2"), ("fr-FR", "Page 1 of 2") })
+                {
+                    CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(culture);
+                    var localized = new Preview(doc);
+                    if (localized.Number.Text != expected ||
+                        localized.Outline.Content as string != (culture == "zh-CN" ? "文字转为路径" : "Convert text to paths"))
+                        throw new Exception($"Preview localization failed for {culture}");
+                    localized.Close();
+                }
+            }
+            finally { CultureInfo.CurrentUICulture = original; }
+            if (Environment.GetEnvironmentVariable("PRINT_TO_SVG_TEST_LANGUAGE") is { } language)
+                CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(language);
             var window = new Preview(doc);
             window.Measure(new Size(1100, 740));
             window.Arrange(new Rect(0, 0, 1100, 740));
@@ -84,6 +104,9 @@ static class Tests
                 window.Left = -30000;
                 window.Show();
                 window.UpdateLayout();
+                // The desktop backdrop is absent when rendering offscreen.
+                window.Background = window.Number.Foreground is SolidColorBrush fg && fg.Color.R > 128
+                    ? new SolidColorBrush(Color.FromRgb(32, 32, 32)) : Brushes.WhiteSmoke;
                 void PageKey(System.Windows.Input.Key key)
                 {
                     var input = new System.Windows.Input.KeyEventArgs(System.Windows.Input.Keyboard.PrimaryDevice,
@@ -108,4 +131,3 @@ static class Tests
         finally { File.Delete(file); }
     }
 }
-

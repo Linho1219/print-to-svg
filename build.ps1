@@ -66,9 +66,16 @@ $options = foreach ($key in $sizes.Keys) {
 "@ | Set-Content "$out\Printer.xml" -Encoding utf8
 New-Item -ItemType Directory -Force "$out\Config" | Out-Null
 Copy-Item "$out\Printer.xml" "$out\Config\Printer.pdc"
-New-Item -Force -ItemType Directory "$out\Strings\zh-CN" | Out-Null
-'<root><data name="PrinterName" xml:space="preserve"><value>Print to SVG</value></data></root>' | Set-Content "$out\Strings\zh-CN\Resources.resw"
-& "$sdk\makepri.exe" createconfig /cf out/priconfig.xml /dq zh-CN /o | Out-Null
+foreach ($language in 'en-US','zh-CN') {
+    New-Item -Force -ItemType Directory "$out\Strings\$language" | Out-Null
+    '<root><data name="PrinterName" xml:space="preserve"><value>Print to SVG</value></data></root>' | Set-Content "$out\Strings\$language\Resources.resw"
+}
+& "$sdk\makepri.exe" createconfig /cf out/priconfig.xml /dq en-US /o | Out-Null
+if ($LASTEXITCODE) { throw 'Resource configuration failed' }
+# Ship a standalone MSIX with all languages, without separate resource packs.
+[xml]$pri = Get-Content -Raw out/priconfig.xml
+$null = $pri.resources.RemoveChild($pri.resources.packaging)
+$pri.Save("$PSScriptRoot\out\priconfig.xml")
 & "$sdk\makepri.exe" new /pr $out /cf out/priconfig.xml /of "$out\resources.pri" /o | Out-Null
 if ($LASTEXITCODE) { throw 'Resource indexing failed' }
 & "$sdk\makeappx.exe" pack /d $out /p $msix /o

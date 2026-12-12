@@ -1,3 +1,4 @@
+using PrintToSvg;
 using System.IO;
 using System.IO.Compression;
 using System.Windows;
@@ -69,13 +70,13 @@ sealed class Document : IDisposable
                 list.Add(entry);
             }
             var seq = parts.Keys.FirstOrDefault(k => k.EndsWith(".fdseq", StringComparison.OrdinalIgnoreCase));
-            if (seq is null || !parts.ContainsKey(seq)) throw new InvalidDataException("找不到 XPS 文档序列");
+            if (seq is null || !parts.ContainsKey(seq)) throw new InvalidDataException(UI.Text("NoSequence"));
             foreach (var d in Children(Read(seq), "DocumentReference"))
             {
                 var doc = Resolve(seq, A(d, "Source"));
                 foreach (var p in Children(Read(doc), "PageContent")) pages.Add(Resolve(doc, A(p, "Source")));
             }
-            if (Count == 0) throw new InvalidDataException("文档没有页面");
+            if (Count == 0) throw new InvalidDataException(UI.Text("Empty"));
         }
         catch { Dispose(); throw; }
     }
@@ -149,7 +150,7 @@ sealed class Document : IDisposable
         {
             var p = Property(e, k);
             if (p == null) return Geometry.Parse(A(e, k));
-            if (p.Attribute("Figures") == null) throw new NotSupportedException("暂不支持展开式 PathFigure");
+            if (p.Attribute("Figures") == null) throw new NotSupportedException(UI.Text("PathFigure"));
             var g = Geometry.Parse((A(p, "FillRule") == "NonZero" ? "F1 " : "") + A(p, "Figures")).Clone();
             if (p.Attribute("Transform") != null) g.Transform = new MatrixTransform(Matrix.Parse(A(p, "Transform")));
             return g;

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="Previous" xml:space="preserve"><value>Previous page (Page Up)</value></data>
+  <data name="Next" xml:space="preserve"><value>Next page (Page Down)</value></data>
+  <data name="Fit" xml:space="preserve"><value>Fit to window</value></data>
+  <data name="ZoomIn" xml:space="preserve"><value>Zoom in</value></data>
+  <data name="ZoomOut" xml:space="preserve"><value>Zoom out</value></data>
+  <data name="Export" xml:space="preserve"><value>Export SVG</value></data>
+  <data name="ExportShortcut" xml:space="preserve"><value>Export SVG (Ctrl+S)</value></data>
+  <data name="Settings" xml:space="preserve"><value>Export settings</value></data>
+  <data name="Pages" xml:space="preserve"><value>Pages</value></data>
+  <data name="CurrentPage" xml:space="preserve"><value>Current page</value></data>
+  <data name="AllPages" xml:space="preserve"><value>All pages</value></data>
+  <data name="Crop" xml:space="preserve"><value>Crop</value></data>
+  <data name="Paper" xml:space="preserve"><value>Full page</value></data>
+  <data name="Auto" xml:space="preserve"><value>Trim margins</value></data>
+  <data name="Manual" xml:space="preserve"><value>Manual selection</value></data>
+  <data name="Margin" xml:space="preserve"><value>Margin (mm)</value></data>
+  <data name="White" xml:space="preserve"><value>Add white background</value></data>
+  <data name="Outline" xml:space="preserve"><value>Convert text to paths</value></data>
+  <data name="OutlineHint" xml:space="preserve"><value>Clear to keep text editable where possible. Missing fonts may change the appearance. Glyphs without matching text are still converted to paths.</value></data>
+  <data name="NoSequence" xml:space="preserve"><value>The XPS document sequence is missing.</value></data>
+  <data name="Empty" xml:space="preserve"><value>The document has no pages.</value></data>
+  <data name="PathFigure" xml:space="preserve"><value>Expanded PathFigure elements are not supported yet.</value></data>
+  <data name="Error" xml:space="preserve"><value>{0}&#10;{1}</value></data>
+  <data name="Log" xml:space="preserve"><value>Log saved to</value></data>
+  <data name="LogError" xml:space="preserve"><value>Could not write the log. {0}</value></data>
+  <data name="OpenError" xml:space="preserve"><value>Could not open the print job or preview the first page.</value></data>
+  <data name="Page" xml:space="preserve"><value>Page {0} of {1}</value></data>
+  <data name="Warning" xml:space="preserve"><value>Unsupported effects: {0}</value></data>
+  <data name="PreviewError" xml:space="preserve"><value>Could not preview page {0} of {1}.</value></data>
+  <data name="PrepareError" xml:space="preserve"><value>Could not prepare the export.</value></data>
+  <data name="Batch" xml:space="preserve"><value>Export all pages as SVG</value></data>
+  <data name="Conflict" xml:space="preserve"><value>One or more files already exist. Choose a different filename prefix.</value></data>
+  <data name="ExportError" xml:space="preserve"><value>Could not export page {0} of {1}.</value></data>
+  <data name="SaveError" xml:space="preserve"><value>Could not save preferences.</value></data>
+  <data name="SavedOne" xml:space="preserve"><value>Exported 1 page as SVG</value></data>
+  <data name="SavedMany" xml:space="preserve"><value>Exported {0} pages as SVG</value></data>
+  <data name="ConversionError" xml:space="preserve"><value>Could not convert page {0} of {1}.</value></data>
+  <data name="Untitled" xml:space="preserve"><value>Untitled</value></data>
+</root>
