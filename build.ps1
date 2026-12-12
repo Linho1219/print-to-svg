@@ -21,20 +21,34 @@ if ($PackageVersion) {
 }
 $manifest.Save("$out\AppxManifest.xml")
 Add-Type -AssemblyName System.Drawing
-foreach ($entry in @{Icon=44;Logo=50;Tile=150}.GetEnumerator()) {
-    $n = $entry.Value
-    $bitmap = [Drawing.Bitmap]::new($n,$n)
-    $g = [Drawing.Graphics]::FromImage($bitmap)
-    $source = [Drawing.Image]::FromFile("$PSScriptRoot\App\Assets\icon.png")
-    try {
-        $g.InterpolationMode = 'HighQualityBicubic'
-        $g.PixelOffsetMode = 'HighQuality'
-        $g.DrawImage($source, 0, 0, $n, $n)
-    } finally { $source.Dispose() }
-    $bitmap.Save("$out\$($entry.Key).png",[Drawing.Imaging.ImageFormat]::Png)
-    $g.Dispose()
-    $bitmap.Dispose()
+# Square44x44Logo is a logical resource. Start pins and the app list request
+# different physical pixel sizes, even on the same display.
+$icons = @{Icon=44;Logo=50;Tile=150}
+foreach ($scale in 125,150,200,400) {
+    $icons["Icon.scale-$scale"] = 44 * $scale / 100
 }
+foreach ($size in 16,20,24,30,32,36,40,48,60,64,72,80,96,256) {
+    foreach ($variant in '', '_altform-unplated', '_altform-lightunplated') {
+        $icons["Icon.targetsize-$size$variant"] = $size
+    }
+}
+$source = [Drawing.Image]::FromFile("$PSScriptRoot\App\Assets\icon.png")
+try {
+    foreach ($entry in $icons.GetEnumerator()) {
+        $n = [int]$entry.Value
+        $bitmap = [Drawing.Bitmap]::new($n,$n)
+        $g = [Drawing.Graphics]::FromImage($bitmap)
+        try {
+            $g.InterpolationMode = 'HighQualityBicubic'
+            $g.PixelOffsetMode = 'HighQuality'
+            $g.DrawImage($source, 0, 0, $n, $n)
+            $bitmap.Save("$out\$($entry.Key).png",[Drawing.Imaging.ImageFormat]::Png)
+        } finally {
+            $g.Dispose()
+            $bitmap.Dispose()
+        }
+    }
+} finally { $source.Dispose() }
 $sizes = [ordered]@{ISOA4='210000,297000';ISOA3='297000,420000';ISOA2='420000,594000';ISOA1='594000,841000';ISOA0='841000,1189000';ISOA5='148000,210000';NorthAmericaLetter='215900,279400'}
 $options = foreach ($key in $sizes.Keys) {
     $w,$h = $sizes[$key].Split(',')
