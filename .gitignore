@@ -1,0 +1,11 @@
+bin/
+obj/
+out/
+.vs/
+*.user
+App/LocalIcon/
+*.pfx
+*.p12
+*.key
+*.pfx.b64
+password.xml

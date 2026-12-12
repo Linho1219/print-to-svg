@@ -1,0 +1,50 @@
+name: Windows release
+
+on:
+  push:
+    tags: ['v*.*']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: windows-2025
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+      - name: Build x64 MSIX and run regression tests
+        run: |
+          $version = ./release/Version.ps1 -Tag $env:GITHUB_REF_NAME
+          ./build.ps1 -PublicBuild -PackageVersion $version
+          dotnet out/public/PrintToSvg.dll --test
+          if ($LASTEXITCODE) { throw 'Regression tests failed' }
+      - name: Sign and verify package
+        env:
+          MSIX_PFX_BASE64: ${{ secrets.MSIX_PFX_BASE64 }}
+          MSIX_PFX_PASSWORD: ${{ secrets.MSIX_PFX_PASSWORD }}
+        run: ./release/Sign.ps1 -Tag $env:GITHUB_REF_NAME
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = $env:GITHUB_REF_NAME
+          $notes = @"
+          要求 Windows 11 24H2+ x64，需安装 [.NET 10 Desktop Runtime x64](https://dotnet.microsoft.com/download/dotnet/10.0)
+
+          首次安装请先按 [README](https://github.com/$env:GITHUB_REPOSITORY/blob/$tag/README.md) 核对自签名证书并安装到本地计算机的「受信任人」，再打开 MSIX
+          "@
+          gh release create $tag "out/release/PrintToSvg-$tag-x64.msix" out/release/PrintToSvg.cer --verify-tag --title "Print to SVG $tag" --notes $notes --generate-notes
+          if ($LASTEXITCODE) { throw 'Release creation failed' }

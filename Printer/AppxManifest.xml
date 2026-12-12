@@ -1,0 +1,33 @@
+<Package xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+ xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+ xmlns:desktop="http://schemas.microsoft.com/appx/manifest/desktop/windows10"
+ xmlns:uap10="http://schemas.microsoft.com/appx/manifest/uap/windows10/10" xmlns:uap11="http://schemas.microsoft.com/appx/manifest/uap/windows10/11" xmlns:ps1="http://schemas.microsoft.com/appx/manifest/printsupport/windows10" xmlns:ps="http://schemas.microsoft.com/appx/manifest/printsupport/windows10/2"
+ xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+ IgnorableNamespaces="uap uap10 uap11 desktop ps ps1 rescap">
+ <Identity Name="Linho.PrintToSvg" Publisher="CN=Linho" Version="0.1.0.0" ProcessorArchitecture="x64"/>
+ <Properties><DisplayName>Print to SVG</DisplayName><PublisherDisplayName>Linho</PublisherDisplayName><Logo>Logo.png</Logo></Properties>
+ <Dependencies><TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.26100.0" MaxVersionTested="10.0.26100.0"/></Dependencies>
+ <Resources><Resource Language="zh-CN"/></Resources>
+ <Applications>
+  <Application Id="App" Executable="PrintToSvg.exe" EntryPoint="Windows.FullTrustApplication" uap10:SupportsMultipleInstances="true">
+   <uap:VisualElements DisplayName="Print to SVG" Description="Print to SVG" BackgroundColor="transparent" Square150x150Logo="Tile.png" Square44x44Logo="Icon.png"/>
+   <Extensions>
+    <desktop:Extension Category="windows.fullTrustProcess" Executable="PrintToSvg.exe"/>
+    <ps1:Extension Category="windows.printSupportExtension" EntryPoint="SvgPrinter.Support"/><ps:Extension Category="windows.printSupportVirtualPrinterWorkflow" EntryPoint="SvgPrinter.Task">
+     <ps:PrintSupportVirtualPrinter DisplayName="ms-resource:PrinterName" PrinterUri="printtosvg:local" PreferredInputFormat="application/oxps" PdcFile="Config\Printer.pdc"><ps:SupportedFormats><ps:SupportedFormat Type="application/oxps"/></ps:SupportedFormats></ps:PrintSupportVirtualPrinter>
+    </ps:Extension>
+   </Extensions>
+  </Application>
+ </Applications>
+ <Extensions>
+  <Extension Category="windows.activatableClass.inProcessServer">
+   <InProcessServer><Path>Task.dll</Path><ActivatableClass ActivatableClassId="SvgPrinter.Task" ThreadingModel="both"/><ActivatableClass ActivatableClassId="SvgPrinter.Support" ThreadingModel="both"/></InProcessServer>
+  </Extension>
+ </Extensions>
+ <Capabilities><rescap:Capability Name="runFullTrust"/></Capabilities>
+</Package>
+
+
+
+
+
