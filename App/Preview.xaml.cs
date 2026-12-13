@@ -84,6 +84,8 @@ partial class Preview : Window
     readonly Document doc;
     readonly Surface view = new();
     readonly Rect[] selections;
+    readonly int[] rotations;
+    Sheet sourcePage = null!;
     readonly DispatcherTimer toastTimer = new() { Interval = TimeSpan.FromSeconds(2.6) };
     int index;
     double MarginValue => double.TryParse(PaddingMm.Text, out var n) && double.IsFinite(n) && n >= 0 ? n : 0;
@@ -92,6 +94,7 @@ partial class Preview : Window
         InitializeComponent();
         doc = source;
         selections = Enumerable.Repeat(Rect.Empty, doc.Count).ToArray();
+        rotations = new int[doc.Count];
         Host.Children.Add(view);
         Options options = new();
         try { options = JsonSerializer.Deserialize<Options>(File.ReadAllText(Config)) ?? options; } catch (IOException) { } catch (JsonException) { }
@@ -123,9 +126,9 @@ partial class Preview : Window
     }
     void ShowPage(int i)
     {
-        var sheet = doc.Load(i);
+        sourcePage = doc.Load(i);
         index = i;
-        view.Page = sheet;
+        view.Page = sourcePage.Rotate(rotations[i]);
         Back.IsEnabled = i > 0;
         Next.IsEnabled = i + 1 < doc.Count;
         Number.Text = UI.Text("Page", i + 1, doc.Count);
@@ -149,6 +152,19 @@ partial class Preview : Window
     void Larger(object s, RoutedEventArgs e) => view.ZoomAt(1.25);
     void Smaller(object s, RoutedEventArgs e) => view.ZoomAt(.8);
     void Fit(object s, RoutedEventArgs e) => view.Fit();
+    void RotateCounterclockwise(object s, RoutedEventArgs e) => RotatePage(-1);
+    void RotateClockwise(object s, RoutedEventArgs e) => RotatePage(1);
+    void RotatePage(int turns)
+    {
+        if (!selections[index].IsEmpty)
+        {
+            var transform = new MatrixTransform(Sheet.QuarterTurn(view.Page!.Paper, turns));
+            selections[index] = transform.TransformBounds(selections[index]);
+        }
+        rotations[index] = (rotations[index] + turns) & 3;
+        view.Page = sourcePage.Rotate(rotations[index]);
+        view.Fit();
+    }
     void Save(object s, RoutedEventArgs e)
     {
         string stage = UI.Text("PrepareError");
@@ -164,7 +180,7 @@ partial class Preview : Window
             foreach (var (i, path) in files)
             {
                 stage = UI.Text("ExportError", i + 1, doc.Count);
-                var sheet = i == index ? view.Page! : doc.Load(i);
+                var sheet = i == index ? view.Page! : doc.Load(i).Rotate(rotations[i]);
                 var svg = Svg.Render(sheet, sheet.Crop(Mode.SelectedIndex, selections[i], MarginValue), White.IsChecked == true, Outline.IsChecked == true);
                 using var output = new FileStream(path, all ? FileMode.CreateNew : FileMode.Create, FileAccess.Write);
                 svg.Save(output);

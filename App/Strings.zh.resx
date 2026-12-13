@@ -42,4 +42,6 @@
   <data name="SavedMany" xml:space="preserve"><value>已导出 {0} 页 SVG</value></data>
   <data name="ConversionError" xml:space="preserve"><value>第 {0}/{1} 页转换失败</value></data>
   <data name="Untitled" xml:space="preserve"><value>未命名</value></data>
+  <data name="RotateCounterclockwise" xml:space="preserve"><value>逆时针旋转 90°</value></data>
+  <data name="RotateClockwise" xml:space="preserve"><value>顺时针旋转 90°</value></data>
 </root>

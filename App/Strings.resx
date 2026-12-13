@@ -42,4 +42,6 @@
   <data name="SavedMany" xml:space="preserve"><value>Exported {0} pages as SVG</value></data>
   <data name="ConversionError" xml:space="preserve"><value>Could not convert page {0} of {1}.</value></data>
   <data name="Untitled" xml:space="preserve"><value>Untitled</value></data>
+  <data name="RotateCounterclockwise" xml:space="preserve"><value>Rotate 90° counterclockwise</value></data>
+  <data name="RotateClockwise" xml:space="preserve"><value>Rotate 90° clockwise</value></data>
 </root>

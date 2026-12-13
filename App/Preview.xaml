@@ -16,6 +16,12 @@
    <Button Content="&#xE76B;" ToolTip="{loc:Localize Previous}" x:Name="Back" Click="Previous"/>
    <TextBlock x:Name="Number" VerticalAlignment="Center" Margin="10,0"/>
    <Button Content="&#xE76C;" ToolTip="{loc:Localize Next}" x:Name="Next" Click="Forward"/>
+   <Button ToolTip="{loc:Localize RotateCounterclockwise}" x:Name="RotateCounterclockwiseButton" Click="RotateCounterclockwise" Margin="14,3,3,3">
+    <TextBlock Text="&#xE7AD;" RenderTransformOrigin="0.5,0.5">
+     <TextBlock.RenderTransform><ScaleTransform ScaleX="-1"/></TextBlock.RenderTransform>
+    </TextBlock>
+   </Button>
+   <Button Content="&#xE7AD;" ToolTip="{loc:Localize RotateClockwise}" x:Name="RotateClockwiseButton" Click="RotateClockwise"/>
    <Button Content="&#xE9A6;" ToolTip="{loc:Localize Fit}" Click="Fit" DockPanel.Dock="Right"/>
    <Button Content="&#xE8A3;" ToolTip="{loc:Localize ZoomIn}" Click="Larger" DockPanel.Dock="Right"/>
    <TextBlock x:Name="Zoom" VerticalAlignment="Center" TextAlignment="Center" Width="76" DockPanel.Dock="Right"/>

@@ -9,6 +9,58 @@ using System.Windows.Media.Imaging;
 
 static class Tests
 {
+    static void CheckPrintTicketRotation()
+    {
+        var file = Path.GetTempFileName();
+        try
+        {
+            using (var zip = ZipFile.Open(file, ZipArchiveMode.Update))
+            {
+                void Add(string name, string xml)
+                {
+                    using var writer = new StreamWriter(zip.CreateEntry(name).Open());
+                    writer.Write(xml);
+                }
+                string Ticket(string orientation) =>
+                    $"""
+                    <f:PrintTicket xmlns:f="http://schemas.microsoft.com/windows/2003/08/printing/printschemaframework"
+                                   xmlns:k="http://schemas.microsoft.com/windows/2003/08/printing/printschemakeywords">
+                      <f:Feature name="k:PageOrientation"><f:Option name="k:{orientation}"/></f:Feature>
+                    </f:PrintTicket>
+                    """;
+                string Relationship(string target) =>
+                    $"""
+                    <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+                      <Relationship Id="ticket" Type="http://schemas.openxps.org/oxps/v1.0/printticket" Target="{target}"/>
+                    </Relationships>
+                    """;
+                Add("job.fdseq", "<FixedDocumentSequence><DocumentReference Source='doc.fdoc'/></FixedDocumentSequence>");
+                Add("_rels/job.fdseq.rels", Relationship("job.xml"));
+                Add("job.xml", Ticket("Landscape"));
+                Add("doc.fdoc", """
+                    <FixedDocument><PageContent Source="1.fpage"/><PageContent Source="2.fpage"/>
+                    <PageContent Source="3.fpage"/><PageContent Source="4.fpage"/></FixedDocument>
+                    """);
+                const string portrait = "<FixedPage Width='96' Height='192'/>";
+                Add("1.fpage", portrait);
+                Add("2.fpage", portrait);
+                Add("3.fpage", "<FixedPage Width='192' Height='96'/>");
+                Add("4.fpage", portrait);
+                Add("_rels/2.fpage.rels", Relationship("portrait.xml"));
+                Add("_rels/4.fpage.rels", Relationship("reverse.xml"));
+                Add("portrait.xml", Ticket("Portrait"));
+                Add("reverse.xml", Ticket("ReverseLandscape"));
+            }
+            using var doc = new Document(file);
+            if (doc.Load(0).Art.Transform?.Value != new Matrix(0, 1, -1, 0, 192, 0) ||
+                doc.Load(1).Paper.Width != 96 ||
+                doc.Load(2).Art.Transform?.Value.IsIdentity == false ||
+                doc.Load(3).Art.Transform?.Value != new Matrix(0, -1, 1, 0, 0, 96))
+                throw new Exception("PrintTicket orientation or page override");
+        }
+        finally { File.Delete(file); }
+    }
+
     public static int Run(string? sample, bool checkOnly = false)
     {
         // Multiple isolated preview windows share one dispatcher during tests.
@@ -75,6 +127,20 @@ static class Tests
             var editableSvg = Svg.Render(second, second.Paper, false, false);
             var text = editableSvg.Descendants(editableSvg.Name.Namespace + "text").First();
             if (text.Value != "Test" || text.Attribute("font-family") == null || content.Contains("<text")) throw new Exception("text mode");
+            var clockwise = page.Rotate(1);
+            var counterclockwise = page.Rotate(-1);
+            if (clockwise.Paper != new Rect(0, 0, 96, 192) ||
+                clockwise.Crop(1, Rect.Empty, 0) != new Rect(45, 14, 42, 42) ||
+                counterclockwise.Crop(1, Rect.Empty, 0) != new Rect(9, 136, 42, 42) ||
+                page.Rotate(4) != page)
+                throw new Exception("Page rotation or rotated crop bounds");
+            var rotatedTextPage = second.Rotate(1);
+            var rotatedSvg = Svg.Render(rotatedTextPage, rotatedTextPage.Paper, false, false);
+            if ((string?)rotatedSvg.Attribute("viewBox") != "0 0 96 192" ||
+                (string?)rotatedSvg.Attribute("width") != "25.4mm" ||
+                !rotatedSvg.Descendants(rotatedSvg.Name.Namespace + "text").Any() ||
+                !rotatedSvg.Descendants(rotatedSvg.Name.Namespace + "image").Any())
+                throw new Exception("Rotated SVG export");
             var original = CultureInfo.CurrentUICulture;
             try
             {
@@ -96,6 +162,17 @@ static class Tests
             window.Arrange(new Rect(0, 0, 1100, 740));
             if (window.Export.Style == null || window.Export.Style != window.TryFindResource("AccentButtonStyle"))
                 throw new Exception("Fluent accent style unavailable");
+            window.Mode.SelectedIndex = 0;
+            var originalSize = window.SizeLabel.Text;
+            window.RotateClockwiseButton.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Button.ClickEvent));
+            var rotatedSize = window.SizeLabel.Text;
+            window.Next.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Button.ClickEvent));
+            if (rotatedSize == originalSize || window.SizeLabel.Text != originalSize)
+                throw new Exception("Rotation must apply to the current page only");
+            window.Back.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Button.ClickEvent));
+            if (window.SizeLabel.Text != rotatedSize) throw new Exception("Rotation lost after changing pages");
+            window.RotateCounterclockwiseButton.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Button.ClickEvent));
+            if (window.SizeLabel.Text != originalSize) throw new Exception("Reverse rotation");
             if (Environment.GetEnvironmentVariable("PRINT_TO_SVG_TEST_PREVIEW") is { } previewPath)
             {
                 window.WindowStartupLocation = WindowStartupLocation.Manual;
@@ -126,6 +203,7 @@ static class Tests
                 encoder.Save(output);
             }
             window.Close();
+            CheckPrintTicketRotation();
             return 0;
         }
         finally { File.Delete(file); }

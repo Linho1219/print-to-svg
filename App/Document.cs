@@ -11,6 +11,29 @@ using System.Globalization;
 record Sheet(Rect Paper, DrawingGroup Art)
 {
     public Dictionary<GeometryDrawing, (GlyphRun Run, string Text)> TextRuns { get; } = new();
+
+    // WPF and SVG both use a downward-pointing Y axis.
+    public static Matrix QuarterTurn(Rect paper, int turns) => (turns & 3) switch
+    {
+        1 => new Matrix(0, 1, -1, 0, paper.Height, 0),
+        2 => new Matrix(-1, 0, 0, -1, paper.Width, paper.Height),
+        3 => new Matrix(0, -1, 1, 0, 0, paper.Width),
+        _ => Matrix.Identity
+    };
+
+    public Sheet Rotate(int turns)
+    {
+        var matrix = QuarterTurn(Paper, turns);
+        if (matrix.IsIdentity) return this;
+
+        var transform = new MatrixTransform(matrix);
+        var rotated = new DrawingGroup { Transform = transform };
+        rotated.Children.Add(Art);
+        rotated.Freeze();
+        // Keep the original drawing instances so editable text stays associated with its geometry.
+        return this with { Paper = transform.TransformBounds(Paper), Art = rotated };
+    }
+
     public Rect Crop(int mode, Rect manual, double mm)
     {
         var r = mode switch { 1 => Art.Bounds, 2 => manual, _ => Paper };
@@ -41,7 +64,7 @@ sealed class Document : IDisposable
     }
     readonly Dictionary<string, Uri> fonts = new();
     readonly DirectoryInfo temp = Directory.CreateTempSubdirectory("PrintToSvg-");
-    readonly List<string> pages = new();
+    readonly List<(string Part, string? Orientation)> pages = new();
     public int Count => pages.Count;
     public HashSet<string> Warnings { get; } = new();
     static string Resolve(string part, string src) =>
@@ -54,6 +77,42 @@ sealed class Document : IDisposable
     {
         using var stream = Open(part);
         return XElement.Load(stream);
+    }
+
+    string? ReadOrientation(string part)
+    {
+        int slash = part.LastIndexOf('/') + 1;
+        string relationships = part[..slash] + "_rels/" + part[slash..] + ".rels";
+        if (!parts.ContainsKey(relationships)) return null;
+
+        const string keywords = "http://schemas.microsoft.com/windows/2003/08/printing/printschemakeywords";
+        XNamespace framework = "http://schemas.microsoft.com/windows/2003/08/printing/printschemaframework";
+        static string? Keyword(XElement element)
+        {
+            var name = A(element, "name").Split(':');
+            return name.Length == 2 && name[0].Length > 0 && element.GetNamespaceOfPrefix(name[0]) == keywords
+                ? name[1] : null;
+        }
+
+        try
+        {
+            XNamespace opc = "http://schemas.openxmlformats.org/package/2006/relationships";
+            var relationship = Read(relationships).Elements(opc + "Relationship").FirstOrDefault(r =>
+                A(r, "TargetMode") != "External" &&
+                A(r, "Type") is "http://schemas.openxps.org/oxps/v1.0/printticket" or
+                    "http://schemas.microsoft.com/xps/2005/06/printticket");
+            if (relationship == null) return null;
+            var target = Resolve(part, A(relationship, "Target"));
+            if (!parts.ContainsKey(target)) return null;
+            return Read(target).Elements(framework + "Feature")
+                .FirstOrDefault(f => Keyword(f) == "PageOrientation")?
+                .Elements(framework + "Option").Select(Keyword).FirstOrDefault();
+        }
+        catch (Exception ex) when (ex is System.Xml.XmlException or IOException or UriFormatException or ArgumentException)
+        {
+            // The ticket is optional for preview and conversion.
+            return null;
+        }
     }
     public Document(string file)
     {
@@ -71,10 +130,16 @@ sealed class Document : IDisposable
             }
             var seq = parts.Keys.FirstOrDefault(k => k.EndsWith(".fdseq", StringComparison.OrdinalIgnoreCase));
             if (seq is null || !parts.ContainsKey(seq)) throw new InvalidDataException(UI.Text("NoSequence"));
+            var jobOrientation = ReadOrientation(seq);
             foreach (var d in Children(Read(seq), "DocumentReference"))
             {
                 var doc = Resolve(seq, A(d, "Source"));
-                foreach (var p in Children(Read(doc), "PageContent")) pages.Add(Resolve(doc, A(p, "Source")));
+                var documentOrientation = ReadOrientation(doc) ?? jobOrientation;
+                foreach (var p in Children(Read(doc), "PageContent"))
+                {
+                    var part = Resolve(doc, A(p, "Source"));
+                    pages.Add((part, ReadOrientation(part) ?? documentOrientation));
+                }
             }
             if (Count == 0) throw new InvalidDataException(UI.Text("Empty"));
         }
@@ -121,7 +186,7 @@ sealed class Document : IDisposable
     }
     public Sheet Load(int index)
     {
-        var part = pages[index];
+        var (part, orientation) = pages[index];
         var page = Read(part);
         var paper = new Rect(0, 0, N(page, "Width"), N(page, "Height"));
         var sheet = new Sheet(paper, new DrawingGroup());
@@ -246,6 +311,13 @@ sealed class Document : IDisposable
         }
         Visit(page, sheet.Art);
         sheet.Art.Freeze();
-        return sheet;
+        // FixedPage can already be in the requested orientation. Only undo a
+        // landscape media rotation when the page still has portrait dimensions.
+        return paper.Width < paper.Height ? orientation switch
+        {
+            "Landscape" => sheet.Rotate(1),
+            "ReverseLandscape" => sheet.Rotate(-1),
+            _ => sheet
+        } : sheet;
     }
 }
