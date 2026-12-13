@@ -42,9 +42,10 @@ jobs:
         run: |
           $tag = $env:GITHUB_REF_NAME
           $notes = @"
-          要求 Windows 11 24H2+ x64，需安装 [.NET 10 Desktop Runtime x64](https://dotnet.microsoft.com/download/dotnet/10.0)
 
-          首次安装请先按 [README](https://github.com/$env:GITHUB_REPOSITORY/blob/$tag/README.md) 核对自签名证书并安装到本地计算机的「受信任人」，再打开 MSIX
+          Follow the steps in [README](https://github.com/$env:GITHUB_REPOSITORY/blob/$tag/README.md) to install the certificate into your local machine's "Trusted People" store before installing the MSIX
+
+          先按 [README](https://github.com/$env:GITHUB_REPOSITORY/blob/$tag/README.md) 步骤安装自签名证书到本地计算机的「受信任人」，再安装 MSIX
           "@
           gh release create $tag "out/release/PrintToSvg-$tag-x64.msix" out/release/PrintToSvg.cer --verify-tag --title "Print to SVG $tag" --notes $notes --generate-notes
           if ($LASTEXITCODE) { throw 'Release creation failed' }
