@@ -4,7 +4,7 @@
  xmlns:uap10="http://schemas.microsoft.com/appx/manifest/uap/windows10/10" xmlns:uap11="http://schemas.microsoft.com/appx/manifest/uap/windows10/11" xmlns:ps1="http://schemas.microsoft.com/appx/manifest/printsupport/windows10" xmlns:ps="http://schemas.microsoft.com/appx/manifest/printsupport/windows10/2"
  xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
  IgnorableNamespaces="uap uap10 uap11 desktop ps ps1 rescap">
- <Identity Name="Linho.PrintToSvg" Publisher="CN=Linho" Version="0.1.0.0" ProcessorArchitecture="x64"/>
+ <Identity Name="Linho.PrintToSvg" Publisher="CN=Linho" Version="0.1.2.0" ProcessorArchitecture="x64"/>
  <Properties><DisplayName>Print to SVG</DisplayName><PublisherDisplayName>Linho</PublisherDisplayName><Logo>Logo.png</Logo></Properties>
  <Dependencies><TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.26100.0" MaxVersionTested="10.0.26100.0"/></Dependencies>
  <Resources><Resource Language="en-US"/><Resource Language="zh-CN"/></Resources>
